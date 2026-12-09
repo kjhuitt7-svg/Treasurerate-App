@@ -4,8 +4,9 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
 import { C } from '@/constants/theme';
+import { showLaunchPaywall } from '@/lib/launchPaywall';
 import { StoreProvider, useStore } from '@/lib/store';
-import { WalletProvider } from '@/lib/wallet';
+import { WalletProvider, useWallet } from '@/lib/wallet';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -16,9 +17,14 @@ const theme = {
 
 function Root() {
   const { ready } = useStore();
+  const wallet = useWallet();
   useEffect(() => {
     if (ready) SplashScreen.hideAsync();
   }, [ready]);
+  // Paywall first: once the app and billing have loaded, anyone without a plan or day pass sees it.
+  useEffect(() => {
+    if (ready && wallet.ready && !wallet.unlimited) showLaunchPaywall();
+  }, [ready, wallet.ready, wallet.unlimited]);
   if (!ready) return null;
   return (
     <Stack
