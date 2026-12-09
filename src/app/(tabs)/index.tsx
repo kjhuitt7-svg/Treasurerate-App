@@ -1,14 +1,22 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
+import { useEffect } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Card, HeroAvatar, SectionTitle, type IconName } from '@/components/ui';
 import { C, R, S } from '@/constants/theme';
 import { AGENTS, GROUPS, formatMinutes } from '@/lib/agents';
+import { showLaunchPaywall } from '@/lib/launchPaywall';
 import { profileFilled, useStore } from '@/lib/store';
+import { useWallet } from '@/lib/wallet';
 
 export default function AgentsScreen() {
   const { runs, profile } = useStore();
+  const wallet = useWallet();
+  // Paywall first: once billing has loaded, anyone without a plan or day pass sees it on each app start.
+  useEffect(() => {
+    if (wallet.ready && !wallet.unlimited) showLaunchPaywall();
+  }, [wallet.ready, wallet.unlimited]);
   const saved = runs.reduce((s, r) => s + r.minutesSaved, 0);
 
   return (
