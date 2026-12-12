@@ -40,7 +40,13 @@ export const CREDIT_PACKS: { id: string; credits: number }[] = [
   { id: 'credits_25', credits: 350 },
 ];
 
-export const ONE_TIME_IDS = [DAY_PASS_ID, ...CREDIT_PACKS.map((p) => p.id)];
+/**
+ * Apple treats a 24 hour pass as a subscription shorter than its 7 day minimum (guideline 3.1.2(a),
+ * Dec 12, 2026 rejection), so the day pass is sold on Google Play only.
+ */
+export const DAY_PASS_AVAILABLE = Platform.OS !== 'ios';
+
+export const ONE_TIME_IDS = [...(DAY_PASS_AVAILABLE ? [DAY_PASS_ID] : []), ...CREDIT_PACKS.map((p) => p.id)];
 
 export function creditsForProduct(productId: string) {
   return CREDIT_PACKS.find((p) => p.id === productId)?.credits ?? 0;
@@ -69,5 +75,5 @@ export const STORE_NAME = Platform.OS === 'ios' ? 'the App Store' : 'Google Play
 /** Auto-renewal disclosure shown under the plans. Apple and Google each require store-specific wording. */
 export const RENEWAL_NOTICE =
   Platform.OS === 'ios'
-    ? 'Payment is charged to your Apple ID at confirmation of purchase. Plans renew automatically at the price shown unless you cancel at least 24 hours before the end of the current period. Manage or cancel any time in your Apple ID account settings. Day passes and credit packs are one-time purchases. Credits and day passes are stored on this device.'
+    ? 'Payment is charged to your Apple ID at confirmation of purchase. Plans renew automatically at the price shown unless you cancel at least 24 hours before the end of the current period. Manage or cancel any time in your Apple ID account settings. Credit packs are one-time purchases. Credits are stored on this device.'
     : 'Plans renew automatically at the price shown until you cancel. Cancel any time in Google Play at least 24 hours before the renewal date. Day passes and credit packs are one-time purchases. Credits and day passes are stored on this device.';
