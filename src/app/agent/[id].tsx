@@ -9,7 +9,7 @@ import { Button, Card, Field, HeroAvatar, type IconName } from '@/components/ui'
 import { C, R, S } from '@/constants/theme';
 import { RunError, runAgent } from '@/lib/api';
 import { buildInput, formatMinutes, getAgent } from '@/lib/agents';
-import { creditCost } from '@/lib/billing';
+import { DAY_PASS_AVAILABLE, creditCost } from '@/lib/billing';
 import { profileFilled, useStore } from '@/lib/store';
 import { useWallet } from '@/lib/wallet';
 
@@ -115,7 +115,11 @@ export default function AgentScreen() {
         {wallet.enabled && !wallet.unlimited ? (
           <Card style={st.upsell} testID="upsell">
             <Text style={st.upsellTitle}>Unlock every agent</Text>
-            <Text style={st.upsellText}>Get unlimited runs on all 15 agents with a plan, or a day pass for today.</Text>
+            <Text style={st.upsellText}>
+              {DAY_PASS_AVAILABLE
+                ? 'Get unlimited runs on all 15 agents with a plan, or a day pass for today.'
+                : 'Get unlimited runs on all 15 agents with a plan.'}
+            </Text>
             <Button testID="upsell-plans" label="See plans" icon="lock-open-outline" onPress={() => router.push('/paywall')} />
           </Card>
         ) : null}

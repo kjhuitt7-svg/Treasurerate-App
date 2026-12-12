@@ -1,6 +1,8 @@
 // In-app summaries of the Terms and Privacy Policy, so the legal screens open without the
 // website's navigation, cart or pricing pages. The full documents on treasurerate.com govern.
 
+import { Platform } from 'react-native';
+
 export type LegalSection = { heading: string; body: string };
 export type LegalDoc = { title: string; updated: string; intro: string; sections: LegalSection[]; webKey: 'privacyWeb' | 'termsWeb' };
 
@@ -25,7 +27,7 @@ export const LEGAL: Record<'terms' | 'privacy', LegalDoc> = {
       },
       {
         heading: 'Plans, credits and billing',
-        body: 'Purchases are billed through Google Play or the Apple App Store. Plans renew automatically unless you cancel at least 24 hours before the period ends. Day passes give unlimited runs for 24 hours and do not renew. Credit packs do not expire and are stored on this device. You get 5 free credits each day, and each run costs 1 to 4 credits.',
+        body: `Purchases are billed through Google Play or the Apple App Store. Plans renew automatically unless you cancel at least 24 hours before the period ends. ${Platform.OS === 'ios' ? '' : 'Day passes give unlimited runs for 24 hours and do not renew. '}Credit packs do not expire and are stored on this device. You get 5 free credits each day, and each run costs 1 to 4 credits.`,
       },
       {
         heading: 'Refunds',
