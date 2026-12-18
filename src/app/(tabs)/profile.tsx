@@ -19,6 +19,16 @@ const FIELDS: { key: keyof BusinessProfile; label: string; placeholder: string; 
   { key: 'avoid', label: 'Never say or promise', placeholder: 'e.g. same-day service, discounts over 20%' },
 ];
 
+const INVOICE_FIELDS: typeof FIELDS = [
+  { key: 'address', label: 'Business address', placeholder: 'Street, city, state, ZIP' },
+  { key: 'payTo', label: 'How customers pay you', placeholder: 'e.g. Zelle 555 123 4567, Venmo @yourbiz, checks to your business name' },
+  { key: 'taxRate', label: 'Sales tax rate (%)', placeholder: 'e.g. 9.375 (leave blank if you do not charge tax)' },
+  { key: 'dueDays', label: 'Invoices due after (days)', placeholder: '14' },
+  { key: 'nextInvoice', label: 'Next invoice number', placeholder: '1001' },
+];
+
+const NUMERIC = new Set<keyof BusinessProfile>(['taxRate', 'dueDays', 'nextInvoice']);
+
 export default function ProfileScreen() {
   const { profile, saveProfile, clearAll } = useStore();
   const wallet = useWallet();
@@ -58,6 +68,19 @@ export default function ProfileScreen() {
             label={f.label}
             placeholder={f.placeholder}
             multiline={f.multiline}
+            value={draft[f.key]}
+            onChangeText={(t) => setDraft((d) => ({ ...d, [f.key]: t }))}
+          />
+        ))}
+        <SectionTitle>Invoices</SectionTitle>
+        <Text style={st.body}>Every invoice uses these, so the number, due date, tax and address are filled in for you.</Text>
+        {INVOICE_FIELDS.map((f) => (
+          <Field
+            key={f.key}
+            testID={`profile-${f.key}`}
+            label={f.label}
+            placeholder={f.placeholder}
+            keyboardType={NUMERIC.has(f.key) ? (f.key === 'taxRate' ? 'decimal-pad' : 'number-pad') : 'default'}
             value={draft[f.key]}
             onChangeText={(t) => setDraft((d) => ({ ...d, [f.key]: t }))}
           />
