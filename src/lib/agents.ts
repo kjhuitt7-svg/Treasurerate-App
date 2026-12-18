@@ -1,3 +1,4 @@
+import { invoiceFacts, invoiceFactsBlock } from './invoice';
 import type { BusinessProfile } from './store';
 
 export type Field = {
@@ -111,10 +112,10 @@ export const AGENTS: Agent[] = [
     icon: 'receipt-outline',
     group: 'Admin',
     minutesSaved: 15,
-    task: 'Create a professional document from these job notes. Use the business details for the "From" section. Show line items in a table with quantity, rate and amount, then subtotal and total. Leave tax as a clearly marked line if no rate is given. Double-check every calculation.',
+    task: 'Create a professional document from these job notes. Use the business details and the invoice facts for the "From" section, number, dates, tax and payment instructions. Show line items in a table with quantity, rate and amount, then subtotal, tax (only if a rate is given) and total. Double-check every calculation.',
     fields: [
       { key: 'docType', label: 'Invoice or estimate', placeholder: 'Invoice', required: true },
-      { key: 'client', label: 'Client', placeholder: 'Name and address', required: true },
+      { key: 'client', label: 'Client', placeholder: 'Name, plus address if it should be on the invoice', required: true },
       { key: 'notes', label: 'Job notes', placeholder: '3 sessions at $250 each, $40 travel, net-15', multiline: true, required: true },
     ],
   },
@@ -267,7 +268,9 @@ export function profileBlock(p: BusinessProfile) {
     p.owner && `Owner / signer: ${p.owner}`,
     p.services && `What we do: ${p.services}`,
     p.location && `Location: ${p.location}`,
+    p.address && `Street address: ${p.address}`,
     p.contact && `Contact: ${p.contact}`,
+    p.payTo && `How customers pay: ${p.payTo}`,
     p.tone && `Brand voice: ${p.tone}`,
     p.avoid && `Never say or promise: ${p.avoid}`,
   ].filter(Boolean);
@@ -278,6 +281,7 @@ export function buildInput(agent: Agent, values: Record<string, string>, profile
   const today = new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
   const parts = [`TASK: ${agent.task}`, `TODAY'S DATE: ${today}. Use it for any dates, due dates or schedules.`];
   const biz = profileBlock(profile);
+  const invoice = agent.id === 'invoice-estimate' ? invoiceFactsBlock(invoiceFacts(values, profile), profile) : '';
   if (biz) {
     parts.push(
       `BUSINESS DETAILS (use these instead of placeholders, but only where they fit this task. If the user's input is not about this business, do not add the business name, location or details to it):\n${biz}`,
@@ -287,8 +291,11 @@ export function buildInput(agent: Agent, values: Record<string, string>, profile
     const v = values[f.key]?.trim();
     if (v) parts.push(`${f.label.replace(/ \(optional\)$/, '').toUpperCase()}:\n${v}`);
   }
+  if (invoice) parts.push(`INVOICE FACTS (the app worked these out; use them exactly):\n${invoice}`);
   parts.push(
-    'GROUND RULES: Use every instruction and fact the user gave above; do not drop any. Do not invent facts that are not given (names, prices, dates, places or policies). Where something needed is missing, leave a clear placeholder in [square brackets].',
+    invoice
+      ? 'GROUND RULES: Use every instruction and fact the user gave above; do not drop any. Do not invent facts that are not given (names, prices, dates, places or policies). Where an optional detail is missing, leave that line out instead of writing a placeholder.'
+      : 'GROUND RULES: Use every instruction and fact the user gave above; do not drop any. Do not invent facts that are not given (names, prices, dates, places or policies). Where something needed is missing, leave a clear placeholder in [square brackets].',
   );
   return parts.join('\n\n');
 }

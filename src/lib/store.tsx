@@ -9,6 +9,16 @@ export type BusinessProfile = {
   contact: string;
   tone: string;
   avoid: string;
+  /** Street address for the "From" part of invoices and estimates. */
+  address: string;
+  /** How customers pay, e.g. "Zelle 555 123 4567 or Venmo @sunnyside". */
+  payTo: string;
+  /** Sales tax percent, e.g. "9.375". Blank means no tax line. */
+  taxRate: string;
+  /** Days until an invoice is due. Blank means 14. */
+  dueDays: string;
+  /** Number for the next invoice. Goes up by one after each invoice the app writes. */
+  nextInvoice: string;
 };
 
 export type Run = {
@@ -21,7 +31,20 @@ export type Run = {
   at: string;
 };
 
-const EMPTY: BusinessProfile = { name: '', owner: '', services: '', location: '', contact: '', tone: '', avoid: '' };
+const EMPTY: BusinessProfile = {
+  name: '',
+  owner: '',
+  services: '',
+  location: '',
+  contact: '',
+  tone: '',
+  avoid: '',
+  address: '',
+  payTo: '',
+  taxRate: '',
+  dueDays: '',
+  nextInvoice: '',
+};
 const K_PROFILE = 'tr.profile.v1';
 const K_RUNS = 'tr.runs.v1';
 const K_CONSENT = 'tr.aiConsent.v1';

@@ -10,6 +10,7 @@ import { C, R, S } from '@/constants/theme';
 import { RunError, runAgent } from '@/lib/api';
 import { buildInput, formatMinutes, getAgent } from '@/lib/agents';
 import { DAY_PASS_AVAILABLE, creditCost } from '@/lib/billing';
+import { nextInvoiceNo } from '@/lib/invoice';
 import { profileFilled, useStore } from '@/lib/store';
 import { useWallet } from '@/lib/wallet';
 
@@ -18,7 +19,7 @@ const LEGAL_AGENTS = new Set(['contract-check', 'policy-writer']);
 export default function AgentScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const agent = getAgent(String(id));
-  const { profile, addRun, consent } = useStore();
+  const { profile, saveProfile, addRun, consent } = useStore();
   const wallet = useWallet();
   const [values, setValues] = useState<Record<string, string>>({});
   const [output, setOutput] = useState('');
@@ -59,6 +60,10 @@ export default function AgentScreen() {
     abort.current = new AbortController();
     try {
       const text = await runAgent(agent.num, buildInput(agent, values, profile), setOutput, abort.current.signal);
+      if (agent.id === 'invoice-estimate') {
+        // Each invoice or estimate the app writes gets its own number, so move the counter on.
+        await saveProfile({ ...profile, nextInvoice: String(nextInvoiceNo(profile) + 1) });
+      }
       const first = agent.fields[0];
       await addRun({
         agentId: agent.id,
@@ -159,6 +164,13 @@ export default function AgentScreen() {
             ) : null}
           </View>
         ))}
+
+        {agent.id === 'invoice-estimate' ? (
+          <Text style={st.muted} testID="invoice-number-hint" accessibilityHint="Opens My Business" onPress={() => router.push('/profile')}>
+            This one gets number {nextInvoiceNo(profile)}. Tax rate, due days, address and how you get paid come from My Business, so you set
+            them once.
+          </Text>
+        ) : null}
 
         <Button
           testID="run"
